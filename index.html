@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shri Dharacharya Intra Hostel League</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --card:#0f1720; --muted:#9aa5b1; --accent:#7c4dff; --accent-2:#00d4ff; --win:#29d07a; --lose:#ff6b6b;
+      --glass: rgba(255,255,255,0.03);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#050608 0%, #0b0f14 100%);color:#e6eef6}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.02)}
+    header h1{font-size:18px;letter-spacing:0.6px;margin:0}
+    .container{display:grid;grid-template-columns:280px 1fr 360px;gap:18px;padding:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03)}
+    .teams-list .team{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer}
+    .team .left{display:flex;gap:10px;align-items:center}
+    .avatar{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .tname{font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+
+    .standings table{width:100%;border-collapse:collapse;margin-top:6px}
+    .standings th,.standings td{padding:8px;text-align:left;font-size:13px}
+    .standings tr{border-bottom:1px dashed rgba(255,255,255,0.02)}
+
+    .fixtures{padding:8px}
+    .match{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;margin-bottom:8px}
+    .match .meta{font-size:13px}
+    .match .score{font-weight:700}
+
+    .match.open{box-shadow:0 6px 18px rgba(0,0,0,0.6);border:1px solid rgba(124,77,255,0.12)}
+
+    .right .panel{display:flex;flex-direction:column;gap:8px}
+    .sets{display:flex;gap:10px}
+    .set{flex:1;padding:8px;border-radius:8px;background:var(--glass)}
+    .set input{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.3);background:transparent;color:inherit}
+
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:8px 12px;border-radius:8px;color:#02111a;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+    .admin-bar{display:flex;gap:8px;align-items:center}
+
+    .players{margin-top:8px}
+    .players li{padding:6px 8px;border-radius:6px;margin-bottom:6px;background:rgba(255,255,255,0.02)}
+
+    footer{padding:12px;text-align:center;color:var(--muted);font-size:13px}
+
+    /* small screens */
+    @media (max-width:980px){.container{grid-template-columns:1fr;}.right{order:3}}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;gap:14px;align-items:center">
+      <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700">SD</div>
+      <div>
+        <h1>Shri Dharacharya Intra Hostel League</h1>
+        <div class="muted">6 teams — Round robin — Top1 → Final, 2 vs 3 Eliminator</div>
+      </div>
+    </div>
+    <div class="admin-bar">
+      <button id="adminBtn" class="btn ghost">Admin</button>
+      <button id="loginBtn" class="btn">Login</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="card">
+      <h3 style="margin:0 0 8px 0">Teams</h3>
+      <div class="teams-list" id="teamsList"></div>
+      <div class="standings" style="margin-top:12px">
+        <h4 style="margin:0 0 6px 0">Points Table</h4>
+        <div id="standingsTable"></div>
+      </div>
+    </aside>
+
+    <main class="card">
+      <h3 style="margin:0 0 8px 0">Fixtures (Round Robin)</h3>
+      <div class="fixtures" id="fixturesList"></div>
+    </main>
+
+    <aside class="card right">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Match Details</h3>
+          <div>
+            <button id="editModeBtn" class="btn ghost">Edit Names</button>
+            <button id="resetBtn" class="btn ghost">Reset Scores</button>
+          </div>
+        </div>
+
+        <div id="matchPanel" style="min-height:120px;">
+          <div class="muted">Select a match to view / update live score</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="saveBtn" class="btn">Save Data</button>
+          <button id="exportBtn" class="btn ghost">Export JSON</button>
+          <button id="importBtn" class="btn ghost">Import JSON</button>
+          <input id="importFile" type="file" style="display:none" />
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <footer>Admin password: <strong>admin123</strong> — Use Login to enable admin features. Website stores data locally in your browser.</footer>
+
+  <!-- Admin Login Modal (simple) -->
+  <div id="modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6)">
+    <div style="background:var(--card);padding:18px;border-radius:12px;width:320px">
+      <h3 style="margin-top:0">Admin Login</h3>
+      <input id="password" placeholder="Enter admin password" style="width:100%;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button id="modalCancel" class="btn ghost">Cancel</button>
+        <button id="modalOk" class="btn">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Initial data ---
+    const defaultData = {
+      teams: [
+        {id:'udan', name:'Udan Khatole', players:["Aryan Tripathi (c)","Aayush Chauhan (vc)","Atul Kumar","Rudra dev","Priyanshu","Aman","Krishnakant","Raj Kaushal"]},
+        {id:'netd', name:'Net Dominators', players:["Ayush Shukla (c)","Vishesh (vc)","Parv","Chetan","Ananya","Ajay","Harshit","Piyush"]},
+        {id:'spike', name:'Spikers', players:["Tanmay (c)","Manish (vc)","Alpha","Aarush","Om","Rajan","Sanskar","Samvritt"]},
+        {id:'court', name:'Court Crushers', players:["Arjun (c)","Bipul (vc)","Shivam","Vaibhav","Harsh Raja","Prashant Pratap","Jaideep"]},
+        {id:'bulls', name:'Bulls Warriors', players:["Aakash Gupta (c)","Avnish (vc)","Arpit Yadav","Tavansh","Neelansh Mishra","Abhay Kumar","Aakash Gupta"]},
+        {id:'smash', name:'Volley Smashers', players:["Sumit (c)","Kunal (vc)","Aditya Nirwal","Adarsh Tiwari","Shahnawaz Alam","Vivek","Anubhav Singh","Saurabh"]}
+      ],
+      matches: [] // generated
+    };
+
+    // --- helpers ---
+    function loadData(){
+      const raw = localStorage.getItem('vd_league');
+      if(raw) return JSON.parse(raw);
+      // if no saved, generate fixtures
+      const data = JSON.parse(JSON.stringify(defaultData));
+      data.matches = generateRoundRobin(data.teams.map(t=>t.id));
+      // initialize scorefields
+      data.matches.forEach(m=>{m.score=[0,0];m.sets=[];m.played=false;});
+      return data;
+    }
+    function saveData(){localStorage.setItem('vd_league', JSON.stringify(data));alert('Saved locally.');}
+
+    function generateRoundRobin(ids){
+      // standard round robin for even number
+      const n = ids.length; const rounds = [];
+      const arr = ids.slice();
+      for(let r=0;r<n-1;r++){
+        for(let i=0;i<n/2;i++){
+          const a=arr[i], b=arr[n-1-i];
+          rounds.push({id:`m_${r}_${i}`,home:a,away:b});
+        }
+        // rotate
+        const fixed = arr[0];
+        arr.splice(1,0,arr.pop());
+      }
+      return rounds;
+    }
+
+    // compute standings
+    function computeStandings(){
+      const table = {};
+      data.teams.forEach(t=>table[t.id]={id:t.id,name:t.name,played:0,w:0,l:0,points:0,setsFor:0,setsAgainst:0});
+      data.matches.forEach(m=>{
+        if(!m.winner) return;
+        table[m.home].played++; table[m.away].played++;
+        table[m.winner].w++;
+        const loser = m.winner===m.home?m.away:m.home;
+        table[loser].l++;
+        table[m.winner].points += 2; // 2 points for match win
+        // sets
+        const setsHome = m.sets.reduce((acc,s)=>acc + (s[0]>s[1]?1:0),0);
+        const setsAway = m.sets.reduce((acc,s)=>acc + (s[1]>s[0]?1:0),0);
+        table[m.home].setsFor += setsHome; table[m.home].setsAgainst += setsAway;
+        table[m.away].setsFor += setsAway; table[m.away].setsAgainst += setsHome;
+      });
+      const arr = Object.values(table);
+      arr.sort((a,b)=>{
+        if(b.points!==a.points) return b.points-a.points;
+        const diffB = (b.setsFor-b.setsAgainst) - (a.setsFor-a.setsAgainst);
+        if(diffB!==0) return diffB;
+        return b.setsFor - a.setsFor;
+      });
+      return arr;
+    }
+
+    // render functions
+    function renderTeams(){
+      const el = document.getElementById('teamsList'); el.innerHTML='';
+      data.teams.forEach(t=>{
+        const d = document.createElement('div'); d.className='team'; d.dataset.id=t.id;
+        d.innerHTML = `<div class='left'><div class='avatar' style='background:linear-gradient(135deg,var(--accent),var(--accent-2))'>${t.name.split(' ').map(s=>s[0]).slice(0,2).join('')}</div><div><div class='tname'>${t.name}</div><div class='muted'>Players: ${t.players.length}</div></div></div><div><button class='btn ghost viewTeam'>View</button></div>`;
+        el.appendChild(d);
+      });
+      document.querySelectorAll('.viewTeam').forEach(b=>b.addEventListener('click',e=>{
+        const id = e.target.closest('.team').dataset.id; showTeamPlayers(id);
+      }));
+    }
+
+    function renderFixtures(){
+      const el = document.getElementById('fixturesList'); el.innerHTML='';
+      data.matches.forEach((m,idx)=>{
+        const home = getTeam(m.home), away = getTeam(m.away);
+        const div = document.createElement('div'); div.className='match'; div.dataset.match=m.id;
+        const scoreText = m.winner ? (getTeam(m.winner).name + ' won') : (m.score?m.score[0]+' - '+m.score[1] : '0 - 0');
+        div.innerHTML = `<div><div style='font-weight:700'>${home.name} vs ${away.name}</div><div class='muted meta'>Match #${idx+1}</div></div><div style='text-align:right'><div class='score'>${scoreText}</div><div style='margin-top:6px'><button class='btn ghost openMatch'>Open</button></div></div>`;
+        el.appendChild(div);
+      });
+      document.querySelectorAll('.openMatch').forEach(b=>b.addEventListener('click',e=>{
+        const id = e.target.closest('.match').dataset.match; openMatch(id);
+      }));
+    }
+
+    function renderStandings(){
+      const container = document.getElementById('standingsTable');
+      const st = computeStandings();
+      let html = `<table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr></thead><tbody>`;
+      st.forEach(s=>{html+=`<tr><td>${s.name}</td><td>${s.played}</td><td>${s.w}</td><td>${s.l}</td><td>${s.points}</td></tr>`});
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    function getTeam(id){return data.teams.find(t=>t.id===id)||{name:id,players:[]};}
+
+    // match UI
+    let currentMatch = null;
+    function openMatch(id){
+      const m = data.matches.find(x=>x.id===id);
+      currentMatch = m; const home=getTeam(m.home), away=getTeam(m.away);
+      const panel = document.getElementById('matchPanel');
+      panel.innerHTML = '';
+      const title = document.createElement('div');
+      title.innerHTML = `<div style='display:flex;justify-content:space-between;align-items:center'><div><strong>${home.name}</strong> <span class='muted'>vs</span> <strong>${away.name}</strong></div><div class='muted'>Match ID: ${m.id}</div></div>`;
+      panel.appendChild(title);
+
+      const setsCont = document.createElement('div'); setsCont.style.marginTop='10px';
+      // decide number of sets: if knockout (we will detect later) => 5, else 3
+      const isKnockout = m.knockout; // optional flag
+      const setCount = m.type==='final' || m.type==='elim' ? 5 : 3;
+      // show existing sets
+      m.sets = m.sets || [];
+      while(m.sets.length < setCount) m.sets.push([0,0]);
+
+      const setsWrapper = document.createElement('div'); setsWrapper.className='sets';
+      for(let i=0;i<setCount;i++){
+        const s = document.createElement('div'); s.className='set';
+        s.innerHTML = `<div style='font-weight:700'>Set ${i+1}</div><input data-set='${i}' class='inputHome' placeholder='${home.name} score' value='${m.sets[i][0]}'/><input data-set='${i}' class='inputAway' placeholder='${away.name} score' value='${m.sets[i][1]}' style='margin-top:8px'/>`;
+        setsWrapper.appendChild(s);
+      }
+      setsCont.appendChild(setsWrapper);
+      panel.appendChild(setsCont);
+
+      const actions = document.createElement('div'); actions.style.marginTop='10px';
+      actions.innerHTML = `<div style='display:flex;gap:8px'><button id='updateScore' class='btn'>Update Score</button><button id='declareWinner' class='btn ghost'>Declare Winner Manually</button><button id='viewPlayers' class='btn ghost'>View Players</button></div>`;
+      panel.appendChild(actions);
+
+      // players list container
+      const playersDiv = document.createElement('div'); playersDiv.id='playersSection'; panel.appendChild(playersDiv);
+
+      // attach listeners
+      document.getElementById('updateScore').onclick = ()=>{
+        // read inputs
+        const inputsHome = Array.from(panel.querySelectorAll('.inputHome'));
+        const inputsAway = Array.from(panel.querySelectorAll('.inputAway'));
+        const setArr = [];
+        for(let i=0;i<inputsHome.length;i++){
+          const h = parseInt(inputsHome[i].value)||0; const a = parseInt(inputsAway[i].value)||0; setArr.push([h,a]);
+        }
+        m.sets = setArr;
+        // evaluate winner -- for best of 3: winner is who wins >=2 sets
+        const homeSets = setArr.reduce((acc,s)=>acc + (s[0]>s[1]?1:0),0);
+        const awaySets = setArr.reduce((acc,s)=>acc + (s[1]>s[0]?1:0),0);
+        if(homeSets!==awaySets){
+          m.winner = homeSets>awaySets?m.home:m.away; m.played = true; m.score = [homeSets,awaySets];
+        } else { m.winner = null; m.played = false; }
+        renderFixtures(); renderStandings(); saveData(); alert('Scores updated.');
+      };
+
+      document.getElementById('declareWinner').onclick = ()=>{
+        const w = prompt('Enter winner team id (e.g. udan, netd, spike, court, bulls, smash)');
+        if(!w) return; if(!getTeam(w)){alert('invalid id'); return}
+        m.winner = w; m.played = true; renderFixtures(); renderStandings(); saveData(); alert('Winner set');
+      };
+
+      document.getElementById('viewPlayers').onclick = ()=>{
+        showTeamPlayers(m.home, 'Home: '+home.name);
+        showTeamPlayers(m.away, 'Away: '+away.name, true);
+      };
+
+    }
+
+    function showTeamPlayers(id, title='Players', append=false){
+      const t = getTeam(id);
+      const panel = document.getElementById('matchPanel');
+      if(!append) panel.innerHTML = `<h3 style='margin:0'>${title}</h3>`;
+      const ul = document.createElement('ul'); ul.className='players';
+      t.players.forEach(p=>{const li=document.createElement('li');li.textContent=p;ul.appendChild(li)});
+      panel.appendChild(ul);
+    }
+
+    // admin features
+    let isAdmin = false;
+    document.getElementById('loginBtn').addEventListener('click',()=>{document.getElementById('modal').style.display='flex'; document.getElementById('password').value='';});
+    document.getElementById('modalCancel').addEventListener('click',()=>document.getElementById('modal').style.display='none');
+    document.getElementById('modalOk').addEventListener('click',()=>{
+      const pw = document.getElementById('password').value;
+      if(pw==='admin123'){isAdmin=true;document.getElementById('modal').style.display='none'; alert('Admin enabled. You can now edit names and scores and use Edit Names button.');document.getElementById('adminBtn').textContent='Admin: ON';document.getElementById('adminBtn').classList.remove('ghost');}
+      else{alert('Wrong password')}
+    });
+
+    document.getElementById('editModeBtn').addEventListener('click',()=>{
+      if(!isAdmin){alert('Please login as admin.'); return}
+      // toggle contentEditable on team names and players
+      const name = prompt('Type TEAM ID to edit (udan, netd, spike, court, bulls, smash) or type ALL to edit multiple');
+      if(!name) return;
+      if(name.toLowerCase()==='all'){
+        data.teams.forEach(t=>{
+          const newName = prompt('Edit name for '+t.id, t.name); if(newName) t.name=newName;
+          const newPlayers = prompt('Edit players for '+t.id+' (comma separated)', t.players.join(',')); if(newPlayers) t.players = newPlayers.split(',').map(s=>s.trim()).filter(Boolean);
+        });
+      } else {
+        const t = getTeam(name);
+        if(!t) return alert('invalid');
+        const newName = prompt('Edit name for '+t.id, t.name); if(newName) t.name=newName;
+        const newPlayers = prompt('Edit players for '+t.id+' (comma separated)', t.players.join(',')); if(newPlayers) t.players = newPlayers.split(',').map(s=>s.trim()).filter(Boolean);
+      }
+      renderTeams(); renderFixtures(); renderStandings(); saveData();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click',()=>{
+      if(!isAdmin){alert('admin only'); return}
+      if(!confirm('Reset all scores and winners?')) return; data.matches.forEach(m=>{m.sets=[]; m.winner=null; m.played=false; m.score=[0,0];}); renderFixtures(); renderStandings(); saveData();
+    });
+
+    document.getElementById('adminBtn').addEventListener('click',()=>{
+      if(!isAdmin) return alert('Login as admin first');
+      // toggle full-screen-edit: make all text editable
+      const ok = confirm('Make full page editable (contentEditable). This lets you click and edit any visible text. Proceed?');
+      if(!ok) return; document.body.contentEditable = 'true'; alert('Page is editable. After editing, click Save Data to persist (it will capture team names only).');
+    });
+
+    // persistence
+    document.getElementById('saveBtn').addEventListener('click',()=>{
+      // capture any in-page edits: update team names by matching current displayed names
+      const teamEls = document.querySelectorAll('.team');
+      teamEls.forEach(el=>{
+        const id = el.dataset.id; const name = el.querySelector('.tname').textContent.trim(); const team = getTeam(id); if(team) team.name = name;
+      });
+      saveData();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click',()=>{
+      const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='shri_league_data.json'; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change',async (e)=>{
+      const f = e.target.files[0]; if(!f) return; const txt = await f.text(); try{ const j = JSON.parse(txt); data = j; renderAll(); alert('Imported'); }catch(err){alert('Invalid JSON')}
+    });
+
+    // initial load
+    let data = loadData();
+    // mark knockout types for last matches: we will add placeholders for eliminator/final after standings compute
+
+    function renderAll(){ renderTeams(); renderFixtures(); renderStandings(); }
+    renderAll();
+
+    // Add logic: check standings and set playoff matches
+    function updatePlayoffs(){
+      const table = computeStandings();
+      if(table.length<3) return;
+      const first = table[0].id; const second = table[1].id; const third = table[2].id;
+      // find or create eliminator match id 'elim' between second and third as a special match at end
+      let elim = data.matches.find(m=>m.id==='elim');
+      if(!elim){ elim = {id:'elim',home:second,away:third,sets:[],type:'elim',played:false}; data.matches.push(elim);} else {elim.home=second;elim.away=third}
+      let final = data.matches.find(m=>m.id==='final');
+      if(!final){ final = {id:'final',home:first,away:'TBD',sets:[],type:'final',played:false}; data.matches.push(final);} else {final.home=first}
+      // if elim completed and has winner, set final.away
+      if(elim.winner) final.away = elim.winner;
+      renderFixtures(); renderStandings();
+    }
+
+    // check playoffs every time standings change
+    const origSave = saveData;
+    saveData = function(){ localStorage.setItem('vd_league', JSON.stringify(data)); updatePlayoffs(); alert('Saved locally. Playoffs updated.'); }
+
+    // run updatePlayoffs once on load
+    updatePlayoffs();
+
+    // accessibility: allow clicking team names in fixtures to show players
+    document.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('tname')){
+        const teamDiv = e.target.closest('.team'); if(teamDiv) showTeamPlayers(teamDiv.dataset.id);
+      }
+    });
+
+  </script>
+</body>
+</html>
