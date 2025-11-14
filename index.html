@@ -5,51 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Shri Dharacharya Intra Hostel League</title>
   <style>
-    :root{
-      --bg:#0b0f14; --card:#0f1720; --muted:#9aa5b1; --accent:#7c4dff; --accent-2:#00d4ff; --win:#29d07a; --lose:#ff6b6b;
-      --glass: rgba(255,255,255,0.03);
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      color: #222;
     }
-    *{box-sizing:border-box}
-    body{margin:0;background:linear-gradient(180deg,#050608 0%, #0b0f14 100%);color:#e6eef6}
-    header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.02)}
-    header h1{font-size:18px;letter-spacing:0.6px;margin:0}
-    .container{display:grid;grid-template-columns:280px 1fr 360px;gap:18px;padding:18px}
-    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03)}
-    .teams-list .team{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer}
-    .team .left{display:flex;gap:10px;align-items:center}
-    .avatar{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700}
-    .tname{font-weight:600}
-    .muted{color:var(--muted);font-size:13px}
-
-    .standings table{width:100%;border-collapse:collapse;margin-top:6px}
-    .standings th,.standings td{padding:8px;text-align:left;font-size:13px}
-    .standings tr{border-bottom:1px dashed rgba(255,255,255,0.02)}
-
-    .fixtures{padding:8px}
-    .match{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;margin-bottom:8px}
-    .match .meta{font-size:13px}
-    .match .score{font-weight:700}
-
-    .match.open{box-shadow:0 6px 18px rgba(0,0,0,0.6);border:1px solid rgba(124,77,255,0.12)}
-
-    .right .panel{display:flex;flex-direction:column;gap:8px}
-    .sets{display:flex;gap:10px}
-    .set{flex:1;padding:8px;border-radius:8px;background:var(--glass)}
-    .set input{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.3);background:transparent;color:inherit}
-
-    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:8px 12px;border-radius:8px;color:#02111a;font-weight:700;cursor:pointer}
-    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
-
-    .admin-bar{display:flex;gap:8px;align-items:center}
-
-    .players{margin-top:8px}
-    .players li{padding:6px 8px;border-radius:6px;margin-bottom:6px;background:rgba(255,255,255,0.02)}
-
-    footer{padding:12px;text-align:center;color:var(--muted);font-size:13px}
-
-    /* small screens */
-    @media (max-width:980px){.container{grid-template-columns:1fr;}.right{order:3}}
+    header {
+      background: #ff6f61;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    h2 {
+      color: #ff4e50;
+      font-weight: 700;
+      border-left: 6px solid #fc913a;
+      padding-left: 10px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      background: linear-gradient(135deg, #ff4e50, #fc913a);
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      margin: 5px;
+      transition: 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 2px solid #ffd3b6;
+      text-align: center;
+    }
+    th {
+      background: #ff8c42;
+      color: white;
+      font-weight: 700;
+    }
+    .fixture {
+      background: #fff3e6;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      border-left: 6px solid #ff6f61;
+    }
+    .fixture button {
+      background: linear-gradient(135deg, #fc913a, #ff4e50);
+    }
   </style>
 </head>
 <body>
